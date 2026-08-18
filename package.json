@@ -3,7 +3,7 @@
   "name": "raycast-glpi",
   "title": "GLPI",
   "description": "View and manage GLPI Ticket",
-  "icon": "extension-icon.png",
+  "icon": "icon.png",
   "author": "massimiliano_pasquini",
   "platforms": [
     "Windows",
