@@ -1,0 +1,214 @@
+export type ErrorCode =
+  | "GLPI_API_SERVER_UNREACHABLE"
+  | "GLPI_API_SERVER_UNREACHABLE_COOLDOWN"
+  | "GLPI_API_SERVER"
+  | "GLPI_API_SERVER_AUTH_ERROR"
+  | "GLPI_API_SERVER_AUTH_REQUIRED"
+  | "GLPI_API_SERVER_AUTH_EXPIRED"
+  | "GLPI_API_SERVER_POST"
+  | "GLPI_API_SERVER_GET"
+  | "GLPI_API_SERVER_RESPONSE_401"
+  | "GLPI_API_SERVER_RESPONSE_ERROR"
+  | "GLPI_API_SERVER_RESPONSE_EMPTY"
+  | "GLPI_API_SERVER_RESPONSE_SYNTAX";
+
+export type ReqBody = ReqBodyToken | ReqBodyPatchAssistanceTicket;
+
+/* Response Body on Error */
+export interface ResBodyError {
+  error: string;
+  error_description: string;
+  hint: string;
+  message: string;
+}
+
+/**
+ * Request Body for Api Route `/api.php/token`
+ */
+export interface ReqBodyToken {
+  grant_type: "password" | "refresh_token";
+  client_id: string;
+  client_secret: string;
+  username?: string;
+  password?: string;
+  refresh_token?: string;
+  scope: string;
+}
+
+/**
+ * Response Body for Api Route `/api.php/token`
+ */
+export interface ResBodyToken {
+  token_type: "Bearer";
+  /**
+   * number of seconds until the token expires.
+   */
+  expires_in: number;
+  access_token: string;
+  refresh_token: string;
+}
+
+/**
+ * Response Body for Api Route GET `/api.php/Assistance/Ticket`
+ */
+export type ResBodyGetAssistanceTicket = Ticket[];
+
+/**
+ * Request Body for Api Route PATCH `/api.php/Assistance/Ticket/{id}`
+ */
+export type ReqBodyPatchAssistanceTicket = TicketPatch;
+
+/**
+ * Response Body for Api Route PATCH `/api.php/Assistance/Ticket/{id}`
+ */
+export type ResBodyPatchAssistanceTicket = Ticket;
+
+/**
+ * Glpi Server Access Token
+ */
+export interface Token {
+  /* Formatted as `Bearer token` */
+  token: string;
+  /* Date in ms when the `token` will exprire */
+  exprires_at: number;
+  /* Refresh token*/
+  refresh_token: string;
+}
+
+/**
+ * Glpi Server User
+ */
+export interface User {
+  id: number;
+  name: string;
+}
+
+/**
+ * Glpi Server Category
+ */
+export interface Category {
+  id: number;
+  name: string;
+}
+
+/**
+ * Glpi Server Location
+ */
+export interface Location {
+  id: number;
+  name: string;
+}
+
+/**
+ * Glpi Server Request Type
+ */
+export interface RequestType {
+  id: number;
+  name: string;
+}
+
+/**
+ * Glpi Server Status
+ */
+export interface Status {
+  id: number;
+  name: string;
+}
+
+/**
+ * Glpi Server Entity
+ */
+export interface Entity {
+  id: number;
+  name: string;
+  completename: string;
+}
+
+/**
+ * Glpi Server UserTeam
+ */
+export interface UserTeam extends User {
+  type: string;
+  role: string;
+}
+
+/**
+ * Glpi Server Ticket
+ */
+export interface Ticket {
+  id: number;
+  name: string;
+  content: string;
+  user_recipient: User;
+  user_editor: User;
+  is_deleted: boolean;
+  category: Category;
+  location: Location;
+  urgency: number;
+  impact: number;
+  priority: number;
+  actiontime: number;
+  begin_waiting_date: string;
+  waiting_duration: number;
+  resolution_duration: number;
+  close_duration: number;
+  resolution_date: number;
+  date_creation: string;
+  date_mod: string;
+  date: string;
+  date_solve: string;
+  date_close: string;
+  type: number;
+  external_id: string;
+  request_type: RequestType;
+  take_into_account_date: string;
+  take_into_account_duration: number;
+  internal_resolution_date: string;
+  internal_take_into_account_date: string;
+  global_validation: number;
+  status: Status;
+  entity: Entity;
+  team: UserTeam[];
+}
+
+interface Id {
+  id: number;
+}
+
+interface UserTeamPatch {
+  name: string;
+  type: string;
+  role: string;
+}
+
+/**
+ * Glpi Server Ticket
+ */
+export interface TicketPatch {
+  name?: string;
+  content?: string;
+  user_recipient?: Id;
+  user_editor?: Id;
+  is_deleted?: boolean;
+  category?: Id;
+  location?: Id;
+  urgency?: number;
+  impact?: number;
+  priority?: number;
+  resolution_date?: number;
+  date_creation?: string;
+  date_mod?: string;
+  date?: string;
+  date_solve?: string;
+  date_close?: string;
+  type?: number;
+  external_id?: string;
+  request_type?: Id;
+  take_into_account_date?: string;
+  internal_resolution_date?: string;
+  internal_take_into_account_date?: string;
+  global_validation?: number;
+  status?: Id;
+  entity?: Entity;
+  team?: UserTeamPatch[];
+}
