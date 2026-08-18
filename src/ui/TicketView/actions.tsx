@@ -24,7 +24,16 @@ export default function ActionTicket({ ticket }: Props): React.JSX.Element {
 
 function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
   /* Context */
+  const ctxGlpiServer = React.useContext(Context.glpiServer);
   const ctxShowDetail = React.useContext(Context.showDetail);
+
+  const url = React.useMemo(() => {
+    const server = ctxGlpiServer.glpiServerConfig?.find((v) => v.uuid === ctxGlpiServer.selectedGlpiServer);
+    if (!server) return;
+    return new URL(`/front/ticket.form.php?id=${ticket?.id}`, server.endpoint);
+  }, [ctxGlpiServer, ticket]);
+
+  if (!ticket) return <ActionPanel.Section title="Tickets" />;
 
   return (
     <ActionPanel.Section title="Tickets">
@@ -33,6 +42,7 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
         icon={Icon.Document}
         target={<Detail navigationTitle={`#${ticket?.id} - ${ticket?.name}`} markdown={ticket?.content} />}
       />
+      {url && <Action.OpenInBrowser title="Open in Browser" url={url.href} />}
       <Action
         autoFocus={true}
         shortcut={Keyboard.Shortcut.Common.ToggleQuickLook}
