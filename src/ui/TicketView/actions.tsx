@@ -33,7 +33,19 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
     return new URL(`/front/ticket.form.php?id=${ticket?.id}`, server.endpoint);
   }, [ctxGlpiServer, ticket]);
 
-  if (!ticket) return <ActionPanel.Section title="Tickets" />;
+  if (!ticket)
+    return (
+      <ActionPanel.Section title="Tickets">
+        <Action
+          title="Refresh"
+          icon={Icon.Repeat}
+          shortcut={Keyboard.Shortcut.Common.Refresh}
+          onAction={() => {
+            if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
+          }}
+        />
+      </ActionPanel.Section>
+    );
 
   return (
     <ActionPanel.Section title="Tickets">
@@ -50,6 +62,14 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
         icon={ctxShowDetail.showDetail ? Icon.EyeDisabled : Icon.Eye}
         onAction={() => {
           if (ctxShowDetail.setShowDetail) ctxShowDetail.setShowDetail((v) => !v);
+        }}
+      />
+      <Action
+        title="Refresh"
+        icon={Icon.Repeat}
+        shortcut={Keyboard.Shortcut.Common.Refresh}
+        onAction={() => {
+          if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
         }}
       />
       <ActionTicketChangeStatus ticket={ticket} />
