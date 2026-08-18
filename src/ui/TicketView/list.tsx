@@ -178,12 +178,12 @@ function DetailTicket({ ticket }: ListTicketsItemProps): React.JSX.Element {
           </Detail.Metadata.TagList>
           <Detail.Metadata.TagList title="Assigned">
             {assigned.map((v, i) => (
-              <Detail.Metadata.TagList.Item key={i} text={v.name} icon={Icon.TwoPeople} />
+              <Detail.Metadata.TagList.Item key={i} text={v.name} icon={Icon.PersonLines} />
             ))}
           </Detail.Metadata.TagList>
           <Detail.Metadata.TagList title="Observer">
             {observer.map((v, i) => (
-              <Detail.Metadata.TagList.Item key={i} text={v.name} icon={Icon.PersonLines} />
+              <Detail.Metadata.TagList.Item key={i} text={v.name} icon={Icon.TwoPeople} />
             ))}
           </Detail.Metadata.TagList>
         </Detail.Metadata>
