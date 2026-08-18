@@ -1,7 +1,7 @@
 import { ResBodyGetAssistanceTicket, Ticket } from "@api/glpi/types";
 import * as React from "react";
 import * as Context from "@ui/context";
-import { Detail, Icon, List } from "@raycast/api";
+import { Color, Detail, Icon, List } from "@raycast/api";
 import ActionTicket from "./actions";
 import SearchBarAccessory from "./searchBarAccessory";
 import { glpiIconTicketStatus } from "@ui/components/icons/glpi";
@@ -67,6 +67,9 @@ interface ListTicketsItemProps {
 }
 
 function ListTicketsItem({ ticket }: ListTicketsItemProps): React.JSX.Element {
+  /* Context */
+  const ctxShowDetail = React.useContext(Context.showDetail);
+
   /* keywords */
   const keywords = React.useMemo(() => {
     let k = [String(ticket.id), ticket.category.name];
@@ -82,12 +85,24 @@ function ListTicketsItem({ ticket }: ListTicketsItemProps): React.JSX.Element {
     return k;
   }, [ticket]);
 
+  /* accessory */
+  const accessory = React.useMemo(() => {
+    if (ctxShowDetail.showDetail) return [];
+
+    const a: List.Item.Accessory[] = [
+      { icon: Icon.Hashtag, tag: { color: Color.PrimaryText, value: String(ticket.id) } },
+      { icon: Icon.Calendar, tag: { color: Color.Purple, value: new Date(ticket.date_mod) } },
+    ];
+
+    return a;
+  }, [ticket, ctxShowDetail.showDetail]);
+
   return (
     <List.Item
       id={String(ticket.id)}
       icon={glpiIconTicketStatus[ticket.status.id]}
       title={ticket.name}
-      subtitle={ticket.user_recipient.name}
+      accessories={accessory}
       keywords={keywords}
       detail={<DetailTicket ticket={ticket} />}
       actions={<ActionTicket ticket={ticket} />}
