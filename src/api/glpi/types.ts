@@ -64,6 +64,11 @@ export type ReqBodyPatchAssistanceTicket = TicketPatch;
 export type ResBodyPatchAssistanceTicket = Ticket;
 
 /**
+ * Response Body for Api Route GET `/api.php/Assistance/Ticket/{id}/Timeline/Followup`
+ */
+export type ResBodyGetAssistanceTicketTimelineFollowup = Followup[];
+
+/**
  * Glpi Server Access Token
  */
 export interface Token {
@@ -76,41 +81,9 @@ export interface Token {
 }
 
 /**
- * Glpi Server User
+ * Glpi Server IdName
  */
-export interface User {
-  id: number;
-  name: string;
-}
-
-/**
- * Glpi Server Category
- */
-export interface Category {
-  id: number;
-  name: string;
-}
-
-/**
- * Glpi Server Location
- */
-export interface Location {
-  id: number;
-  name: string;
-}
-
-/**
- * Glpi Server Request Type
- */
-export interface RequestType {
-  id: number;
-  name: string;
-}
-
-/**
- * Glpi Server Status
- */
-export interface Status {
+export interface IdName {
   id: number;
   name: string;
 }
@@ -118,16 +91,14 @@ export interface Status {
 /**
  * Glpi Server Entity
  */
-export interface Entity {
-  id: number;
-  name: string;
+export interface Entity extends IdName {
   completename: string;
 }
 
 /**
  * Glpi Server UserTeam
  */
-export interface UserTeam extends User {
+export interface UserTeam extends IdName {
   type: string;
   role: string;
 }
@@ -139,10 +110,10 @@ export interface Ticket {
   id: number;
   name: string;
   content: string;
-  user_recipient: User;
-  user_editor: User;
+  user_recipient: IdName;
+  user_editor: IdName;
   is_deleted: boolean;
-  category: Category;
+  category: IdName;
   location: Location;
   urgency: number;
   impact: number;
@@ -160,13 +131,13 @@ export interface Ticket {
   date_close: string;
   type: number;
   external_id: string;
-  request_type: RequestType;
+  request_type: IdName;
   take_into_account_date: string;
   take_into_account_duration: number;
   internal_resolution_date: string;
   internal_take_into_account_date: string;
   global_validation: number;
-  status: Status;
+  status: IdName;
   entity: Entity;
   team: UserTeam[];
 }
@@ -211,4 +182,27 @@ export interface TicketPatch {
   status?: Id;
   entity?: Entity;
   team?: UserTeamPatch[];
+}
+
+/**
+ * Glpi Server Followup
+ */
+export interface Followup {
+  type: "Followup";
+  item: {
+    id: number;
+    itemtype: string;
+    items_id: number;
+    content: string;
+    is_private: string;
+    user: IdName;
+    user_editor: IdName;
+    reuqest_type: IdName;
+    date: string;
+    date_creation: string;
+    date_mod: string;
+    timeline_position: number;
+    source_item_id: number;
+    source_of_item_id: number;
+  };
 }

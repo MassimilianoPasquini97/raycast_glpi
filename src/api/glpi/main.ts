@@ -68,6 +68,8 @@ export class GlpiApiClient {
   readonly #apiRouteToken = "/api.php/token";
   readonly #apiRouteAssistanceTicket = "api.php/Assistance/Ticket";
   readonly #apiRouteAssistanceTicketId = (id: number) => `${this.#apiRouteAssistanceTicket}/${String(id)}`;
+  readonly #apiRouteAssistanceTicketTimelineFollowup = (id: number) =>
+    `${this.#apiRouteAssistanceTicket}/${String(id)}/Timeline/Followup`;
 
   /**
    * Init instance of GlpiApi.
@@ -568,5 +570,25 @@ export class GlpiApiClient {
 
     console.debug("Class: GlpiApiClient, Fn: patchAssistanceTickets. Request done.", { modTicket });
     return modTicket;
+  }
+
+  /**
+   * Get Ticket Followups
+   *
+   * @param id - Ticket Id.
+   *
+   * @returns Followups for given ticket id.
+   */
+  async getAssistanceTicketTimelineFolloups(id: number): Promise<Types.ResBodyGetAssistanceTicketTimelineFollowup> {
+    console.debug("Class: GlpiApiClient, Fn: getAssistanceTicketTimelineFolloups. New request.", { id });
+
+    /* Request */
+    const url = new URL(this.#apiRouteAssistanceTicketTimelineFollowup(id), this.#endpoint);
+
+    const followups = await this.#get<Types.ResBodyGetAssistanceTicketTimelineFollowup>(url);
+    if (!followups) throw new GlpiApiError(`Empty Response on Get '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
+
+    console.debug("Class: GlpiApiClient, Fn: getAssistanceTicketTimelineFolloups. Request done.", { id, followups });
+    return followups;
   }
 }

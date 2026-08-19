@@ -4,3 +4,8 @@ export const ChangeStatus = <Keyboard.Shortcut>{
   macOS: { modifiers: ["cmd", "shift"], key: "s" },
   Windows: { modifiers: ["ctrl", "shift"], key: "s" },
 };
+
+export const PushFolloupView = <Keyboard.Shortcut>{
+  macOS: { modifiers: ["cmd", "shift"], key: "f" },
+  Windows: { modifiers: ["ctrl", "shift"], key: "f" },
+};

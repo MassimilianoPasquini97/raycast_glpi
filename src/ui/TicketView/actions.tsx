@@ -1,5 +1,5 @@
 import ActionPanelSectionServer from "@ui/components/actions/server";
-import { Action, ActionPanel, Detail, Icon, Keyboard } from "@raycast/api";
+import { Action, ActionPanel, Detail, Icon } from "@raycast/api";
 import * as React from "react";
 import * as Context from "@ui/context";
 import * as KeyboardCustom from "@ui/keyboard";
@@ -9,6 +9,7 @@ import { glpiTitleTicketStatus } from "@ui/components/titles/glpi";
 import { EditTicket } from "@ui/function";
 import { showFailureToast } from "@raycast/utils";
 import { ActionRefresh, ActionToggleDetail } from "@ui/components/actions/common";
+import FollowupView from "@ui/FollowupView/main";
 
 interface Props {
   ticket?: Ticket;
@@ -28,11 +29,14 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
   const ctxGlpiServer = React.useContext(Context.glpiServer);
   const ctxShowDetail = React.useContext(Context.showDetail);
 
+  const config = React.useMemo(() => {
+    return ctxGlpiServer.glpiServerConfig?.find((v) => v.uuid === ctxGlpiServer.selectedGlpiServer);
+  }, [ctxGlpiServer]);
+
   const url = React.useMemo(() => {
-    const server = ctxGlpiServer.glpiServerConfig?.find((v) => v.uuid === ctxGlpiServer.selectedGlpiServer);
-    if (!server) return;
-    return new URL(`/front/ticket.form.php?id=${ticket?.id}`, server.endpoint);
-  }, [ctxGlpiServer, ticket]);
+    if (!config) return;
+    return new URL(`/front/ticket.form.php?id=${ticket?.id}`, config.endpoint);
+  }, [config, ticket]);
 
   if (!ticket)
     return (
@@ -46,26 +50,36 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
     );
 
   return (
-    <ActionPanel.Section title="Tickets">
-      <Action.Push
-        title="Show Content"
-        icon={Icon.Document}
-        target={<Detail navigationTitle={`#${ticket?.id} - ${ticket?.name}`} markdown={ticket?.content} />}
-      />
-      {url && <Action.OpenInBrowser title="Open in Browser" url={url.href} />}
-      {ctxShowDetail.setShowDetail &&
-        <ActionToggleDetail
-          showDetail={ctxShowDetail.showDetail}
-          setShowDetail={ctxShowDetail.setShowDetail}
+    <React.Fragment>
+      <ActionPanel.Section title="Tickets">
+        <Action.Push
+          title="Show Content"
+          icon={Icon.Document}
+          target={<Detail navigationTitle={`#${ticket?.id} - ${ticket?.name}`} markdown={ticket?.content} />}
         />
-      }
-      <ActionRefresh
-        onAction={() => {
-          if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
-        }}
-      />
-      <ActionTicketChangeStatus ticket={ticket} />
-    </ActionPanel.Section>
+        {url && <Action.OpenInBrowser title="Open in Browser" url={url.href} />}
+        {ctxShowDetail.setShowDetail && (
+          <ActionToggleDetail showDetail={ctxShowDetail.showDetail} setShowDetail={ctxShowDetail.setShowDetail} />
+        )}
+        <ActionRefresh
+          onAction={() => {
+            if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
+          }}
+        />
+        <ActionTicketChangeStatus ticket={ticket} />
+      </ActionPanel.Section>
+      <ActionPanel.Section title="Folloups">
+        {config && (
+          <Action.Push
+            title="Show Folloups"
+            icon={Icon.SpeechBubble}
+            shortcut={KeyboardCustom.PushFolloupView}
+            target={<FollowupView glpiServerConfig={config} ticket={ticket} />}
+            onPop={ctxGlpiServer.revalidateData}
+          />
+        )}
+      </ActionPanel.Section>
+    </React.Fragment>
   );
 }
 
