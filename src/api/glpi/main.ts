@@ -533,7 +533,7 @@ export class GlpiApiClient {
     limit?: number,
     sort?: string,
   ): Promise<Types.ResBodyGetAssistanceTicket> {
-    console.debug("Class: GlpiApiClient, Fn: getAssistanceTickets. New request", { filter, start, limit, sort });
+    console.debug("Class: GlpiApiClient, Fn: getAssistanceTickets. New request.", { filter, start, limit, sort });
 
     /* Request */
     const url = new URL(this.#apiRouteAssistanceTicket, this.#endpoint);
@@ -545,7 +545,7 @@ export class GlpiApiClient {
     const tickets = await this.#get<Types.ResBodyGetAssistanceTicket>(url);
     if (!tickets) throw new GlpiApiError(`Empty Response on Post '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
 
-    console.debug(`Class: GlpiApiClient, Fn: getAssistanceTickets. Request done.`, { tikets: tickets.length });
+    console.debug("Class: GlpiApiClient, Fn: getAssistanceTickets. Request done.", { tikets: tickets.length });
     return tickets;
   }
 
@@ -558,7 +558,7 @@ export class GlpiApiClient {
    * @returns modified ticket.
    */
   async patchAssistanceTicket(id: number, ticket: Types.TicketPatch): Promise<Types.ResBodyPatchAssistanceTicket> {
-    console.debug("Class: GlpiApiClient, Fn: patchAssistanceTickets. New request", { id, ticket });
+    console.debug("Class: GlpiApiClient, Fn: patchAssistanceTickets. New request.", { id, ticket });
 
     /* Request */
     const url = new URL(this.#apiRouteAssistanceTicketId(id), this.#endpoint);
@@ -566,7 +566,7 @@ export class GlpiApiClient {
     const modTicket = await this.#patch<Types.ResBodyPatchAssistanceTicket>(url, ticket);
     if (!modTicket) throw new GlpiApiError(`Empty Response on Post '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
 
-    console.debug(`Class: GlpiApiClient, Fn: patchAssistanceTickets. Request done.`, { modTicket });
+    console.debug("Class: GlpiApiClient, Fn: patchAssistanceTickets. Request done.", { modTicket });
     return modTicket;
   }
 }
