@@ -21,15 +21,6 @@ export default function ListFollowups({
   /* Context */
   const ctxIsLoading = React.useContext(Context.isLoading);
 
-  /* Show Detail */
-  const [showDetail, setShowDetail] = React.useState(false);
-  const ctxShowDetail = React.useMemo(() => {
-    return {
-      showDetail,
-      setShowDetail,
-    };
-  }, [showDetail]);
-
   /* Show Loading Empty View */
   if (!followups && ctxIsLoading.isLoading)
     return (
@@ -57,23 +48,21 @@ export default function ListFollowups({
 
   /* Show List */
   return (
-    <Context.showDetail value={ctxShowDetail}>
-      <List
-        actions={<ActionFollowup config={config} ticket={ticket} revalidateFolloups={revalidateFollowups} />}
-        isLoading={ctxIsLoading.isLoading}
-        isShowingDetail={showDetail}
-      >
-        {followups?.map((v, i) => (
-          <ListFollowupsItem
-            key={i}
-            config={config}
-            ticket={ticket}
-            revalidateFollowups={revalidateFollowups}
-            followup={v}
-          />
-        ))}
-      </List>
-    </Context.showDetail>
+    <List
+      actions={<ActionFollowup config={config} ticket={ticket} revalidateFolloups={revalidateFollowups} />}
+      isLoading={ctxIsLoading.isLoading}
+      isShowingDetail={true}
+    >
+      {followups?.map((v, i) => (
+        <ListFollowupsItem
+          key={i}
+          config={config}
+          ticket={ticket}
+          revalidateFollowups={revalidateFollowups}
+          followup={v}
+        />
+      ))}
+    </List>
   );
 }
 
@@ -90,9 +79,6 @@ function ListFollowupsItem({
   revalidateFollowups,
   followup,
 }: ListFollowupsItemProps): React.JSX.Element {
-  /* Context */
-  const ctxShowDetail = React.useContext(Context.showDetail);
-
   /* keywords */
   const keywords = React.useMemo(() => {
     let k = [String(ticket.id), ticket.category.name];
@@ -112,20 +98,17 @@ function ListFollowupsItem({
   const accessory = React.useMemo(() => {
     const a: List.Item.Accessory[] = [];
 
-    if (ctxShowDetail.showDetail) return a;
-
     if (followup.item.is_private) a.push({ icon: Icon.EyeDisabled, tag: { color: Color.Red, value: "" } });
     a.push({ icon: Icon.Calendar, tag: { color: Color.Purple, value: new Date(followup.item.date) } });
 
     return a;
-  }, [ticket, ctxShowDetail.showDetail]);
+  }, [ticket]);
 
   return (
     <List.Item
       id={String(followup.item.id)}
       icon={Icon.SpeechBubble}
       title={followup.item.user.name}
-      subtitle={followup.item.content}
       accessories={accessory}
       keywords={keywords}
       detail={<DetailFollowup followup={followup} />}

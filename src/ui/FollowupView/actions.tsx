@@ -1,9 +1,9 @@
 import * as React from "react";
 import type * as Types from "@ui/types";
-import * as Context from "@ui/context";
 import { Followup, Ticket } from "@api/glpi/types";
-import { Action, ActionPanel, Detail, Icon } from "@raycast/api";
-import { ActionRefresh, ActionToggleDetail } from "@ui/components/actions/common";
+import { Action, ActionPanel, Detail, Icon, Keyboard } from "@raycast/api";
+import { ActionRefresh } from "@ui/components/actions/common";
+import FollowupForm from "@ui/FollowupForm/main";
 
 interface Props {
   config: Types.GlpiServer;
@@ -13,9 +13,6 @@ interface Props {
 }
 
 export default function ActionFollowup({ config, ticket, revalidateFolloups, followup }: Props): React.JSX.Element {
-  /* Context */
-  const ctxShowDetail = React.useContext(Context.showDetail);
-
   const url = React.useMemo(() => {
     return new URL(`/front/ticket.form.php?id=${ticket.id}`, config.endpoint);
   }, [config]);
@@ -38,10 +35,14 @@ export default function ActionFollowup({ config, ticket, revalidateFolloups, fol
           target={<Detail navigationTitle={`#${ticket.id} - ${ticket.name}`} markdown={followup.item.content} />}
         />
         {url && <Action.OpenInBrowser title="Open in Browser" url={url.href} />}
-        {ctxShowDetail.setShowDetail && (
-          <ActionToggleDetail showDetail={ctxShowDetail.showDetail} setShowDetail={ctxShowDetail.setShowDetail} />
-        )}
         <ActionRefresh onAction={revalidateFolloups} />
+        <Action.Push
+          title="Add Followup"
+          icon={Icon.SpeechBubbleActive}
+          shortcut={Keyboard.Shortcut.Common.New}
+          target={<FollowupForm config={config} ticket={ticket} />}
+          onPop={revalidateFolloups}
+        />
       </ActionPanel.Section>
     </ActionPanel>
   );
