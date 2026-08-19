@@ -67,6 +67,7 @@ export class GlpiApiClient {
 
   readonly #apiRouteToken = "/api.php/token";
   readonly #apiRouteAssistanceTicket = "api.php/Assistance/Ticket";
+  readonly #apiRouteAssistanceTicketId = (id: number) => `${this.#apiRouteAssistanceTicket}/${String(id)}`;
 
   /**
    * Init instance of GlpiApi.
@@ -560,7 +561,7 @@ export class GlpiApiClient {
     console.debug("Class: GlpiApiClient, Fn: patchAssistanceTickets. New request", { id, ticket });
 
     /* Request */
-    const url = new URL(`${this.#apiRouteAssistanceTicket}/${id}`, this.#endpoint);
+    const url = new URL(this.#apiRouteAssistanceTicketId(id), this.#endpoint);
 
     const modTicket = await this.#patch<Types.ResBodyPatchAssistanceTicket>(url, ticket);
     if (!modTicket) throw new GlpiApiError(`Empty Response on Post '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
