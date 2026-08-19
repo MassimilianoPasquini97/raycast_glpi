@@ -8,7 +8,7 @@ import { glpiIconTicketStatus } from "@ui/components/icons/glpi";
 import { glpiTitleTicketStatus } from "@ui/components/titles/glpi";
 import { EditTicket } from "@ui/function";
 import { showFailureToast } from "@raycast/utils";
-import { ActionRefresh } from "@ui/components/actions/common";
+import { ActionRefresh, ActionToggleDetail } from "@ui/components/actions/common";
 
 interface Props {
   ticket?: Ticket;
@@ -53,15 +53,12 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
         target={<Detail navigationTitle={`#${ticket?.id} - ${ticket?.name}`} markdown={ticket?.content} />}
       />
       {url && <Action.OpenInBrowser title="Open in Browser" url={url.href} />}
-      <Action
-        autoFocus={true}
-        shortcut={Keyboard.Shortcut.Common.ToggleQuickLook}
-        title={ctxShowDetail.showDetail ? "Hide Detail" : "Show Detail"}
-        icon={ctxShowDetail.showDetail ? Icon.EyeDisabled : Icon.Eye}
-        onAction={() => {
-          if (ctxShowDetail.setShowDetail) ctxShowDetail.setShowDetail((v) => !v);
-        }}
-      />
+      {ctxShowDetail.setShowDetail &&
+        <ActionToggleDetail
+          showDetail={ctxShowDetail.showDetail}
+          setShowDetail={ctxShowDetail.setShowDetail}
+        />
+      }
       <ActionRefresh
         onAction={() => {
           if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();

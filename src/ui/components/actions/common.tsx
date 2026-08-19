@@ -15,3 +15,20 @@ export function ActionRefresh({ onAction }: ActionRefreshProps): React.JSX.Eleme
     />
   )
 }
+
+interface ActionToggleDetailProps {
+  showDetail: boolean,
+  setShowDetail: React.Dispatch<React.SetStateAction<boolean>>,
+}
+
+export function ActionToggleDetail({ showDetail, setShowDetail }: ActionToggleDetailProps): React.JSX.Element {
+  return (
+    <Action
+      autoFocus={true}
+      shortcut={Keyboard.Shortcut.Common.ToggleQuickLook}
+      title={showDetail ? "Hide Detail" : "Show Detail"}
+      icon={showDetail ? Icon.EyeDisabled : Icon.Eye}
+      onAction={() => setShowDetail((v) => !v)}
+    />
+  )
+}
