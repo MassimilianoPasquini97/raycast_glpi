@@ -8,6 +8,7 @@ import { glpiIconTicketStatus } from "@ui/components/icons/glpi";
 import { glpiTitleTicketStatus } from "@ui/components/titles/glpi";
 import { EditTicket } from "@ui/function";
 import { showFailureToast } from "@raycast/utils";
+import { ActionRefresh } from "@ui/components/actions/common";
 
 interface Props {
   ticket?: Ticket;
@@ -36,10 +37,7 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
   if (!ticket)
     return (
       <ActionPanel.Section title="Tickets">
-        <Action
-          title="Refresh"
-          icon={Icon.Repeat}
-          shortcut={Keyboard.Shortcut.Common.Refresh}
+        <ActionRefresh
           onAction={() => {
             if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
           }}
@@ -64,14 +62,11 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
           if (ctxShowDetail.setShowDetail) ctxShowDetail.setShowDetail((v) => !v);
         }}
       />
-      <Action
-        title="Refresh"
-        icon={Icon.Repeat}
-        shortcut={Keyboard.Shortcut.Common.Refresh}
-        onAction={() => {
-          if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
-        }}
-      />
+        <ActionRefresh
+          onAction={() => {
+            if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
+          }}
+        />
       <ActionTicketChangeStatus ticket={ticket} />
     </ActionPanel.Section>
   );
