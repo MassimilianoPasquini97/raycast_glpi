@@ -62,11 +62,11 @@ function ActionPanelSectionTicket({ ticket }: Props): React.JSX.Element {
           if (ctxShowDetail.setShowDetail) ctxShowDetail.setShowDetail((v) => !v);
         }}
       />
-        <ActionRefresh
-          onAction={() => {
-            if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
-          }}
-        />
+      <ActionRefresh
+        onAction={() => {
+          if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
+        }}
+      />
       <ActionTicketChangeStatus ticket={ticket} />
     </ActionPanel.Section>
   );
