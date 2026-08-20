@@ -17,15 +17,6 @@ export default function ActionFollowup({ config, ticket, revalidateFolloups, fol
     return new URL(`/front/ticket.form.php?id=${ticket.id}`, config.endpoint);
   }, [config]);
 
-  if (!followup)
-    return (
-      <ActionPanel>
-        <ActionPanel.Section title="Followups">
-          <ActionRefresh onAction={revalidateFolloups} />
-        </ActionPanel.Section>
-      </ActionPanel>
-    );
-
   const showAddFollowup = React.useMemo(() => {
     return ticket.status.id < 5;
   }, [ticket]);
@@ -33,11 +24,13 @@ export default function ActionFollowup({ config, ticket, revalidateFolloups, fol
   return (
     <ActionPanel>
       <ActionPanel.Section title="Followups">
-        <Action.Push
-          title="Show Content"
-          icon={Icon.Document}
-          target={<Detail navigationTitle={`#${ticket.id} - ${ticket.name}`} markdown={followup.item.content} />}
-        />
+        {followup && (
+          <Action.Push
+            title="Show Content"
+            icon={Icon.Document}
+            target={<Detail navigationTitle={`#${ticket.id} - ${ticket.name}`} markdown={followup.item.content} />}
+          />
+        )}
         {url && <Action.OpenInBrowser title="Open in Browser" url={url.href} />}
         <ActionRefresh onAction={revalidateFolloups} />
         {showAddFollowup && (
