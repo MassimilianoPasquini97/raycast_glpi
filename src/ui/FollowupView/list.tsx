@@ -102,7 +102,7 @@ function ListFollowupsItem({
     a.push({ icon: Icon.Calendar, tag: { color: Color.Purple, value: new Date(followup.item.date) } });
 
     return a;
-  }, [ticket]);
+  }, [followup]);
 
   return (
     <List.Item
