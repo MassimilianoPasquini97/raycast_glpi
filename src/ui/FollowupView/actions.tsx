@@ -28,7 +28,7 @@ export default function ActionFollowup({ config, ticket, revalidateFolloups, fol
 
   const showAddFollowup = React.useMemo(() => {
     return ticket.status.id < 5;
-  }, [ticket])
+  }, [ticket]);
 
   return (
     <ActionPanel>
@@ -40,13 +40,15 @@ export default function ActionFollowup({ config, ticket, revalidateFolloups, fol
         />
         {url && <Action.OpenInBrowser title="Open in Browser" url={url.href} />}
         <ActionRefresh onAction={revalidateFolloups} />
-        {showAddFollowup && <Action.Push
-          title="Add Followup"
-          icon={Icon.SpeechBubbleActive}
-          shortcut={Keyboard.Shortcut.Common.New}
-          target={<FollowupForm config={config} ticket={ticket} />}
-          onPop={revalidateFolloups}
-        />}
+        {showAddFollowup && (
+          <Action.Push
+            title="Add Followup"
+            icon={Icon.SpeechBubbleActive}
+            shortcut={Keyboard.Shortcut.Common.New}
+            target={<FollowupForm config={config} ticket={ticket} />}
+            onPop={revalidateFolloups}
+          />
+        )}
       </ActionPanel.Section>
     </ActionPanel>
   );

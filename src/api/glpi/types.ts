@@ -12,7 +12,7 @@ export type ErrorCode =
   | "GLPI_API_SERVER_RESPONSE_EMPTY"
   | "GLPI_API_SERVER_RESPONSE_SYNTAX";
 
-export type ReqBody = ReqBodyToken | ReqBodyPatchAssistanceTicket;
+export type ReqBody = ReqBodyToken | ReqBodyPatchAssistanceTicket | ReqBodyPostAssistanceTicketTeamMember;
 
 /* Response Body on Error */
 export interface ResBodyError {
@@ -49,6 +49,11 @@ export interface ResBodyToken {
 }
 
 /**
+ * Response Body for Api Route Get `/api.php/Session`
+ */
+export type ResBodyGetSession = Session;
+
+/**
  * Response Body for Api Route GET `/api.php/Assistance/Ticket`
  */
 export type ResBodyGetAssistanceTicket = Ticket[];
@@ -64,9 +69,29 @@ export type ReqBodyPatchAssistanceTicket = TicketPatch;
 export type ResBodyPatchAssistanceTicket = Ticket;
 
 /**
+ * Request Body for Api Route POST `/api.php/Assistance/Ticket/{id}/TeamMember`
+ */
+export type ReqBodyPostAssistanceTicketTeamMember = TeamMemberPost;
+
+/**
+ * Request Body for Api Route POST `/api.php/Assistance/Ticket/{id}/TeamMember`
+ */
+export type ResBodyPostAssistanceTicketTeamMember = Href;
+
+/**
  * Response Body for Api Route GET `/api.php/Assistance/Ticket/{id}/Timeline/Followup`
  */
 export type ResBodyGetAssistanceTicketTimelineFollowup = Followup[];
+
+/**
+ * Response Body for Api Route POST `/api.php/Assistance/Ticket/{id}/Timeline/Followup`
+ */
+export type ReqBodyPostAssistanceTicketTimelineFollowup = FollowupPost;
+
+/**
+ * Response Body for Api Route POST `/api.php/Assistance/Ticket/{id}/Timeline/Followup`
+ */
+export type ResBodyPostAssistanceTicketTimelineFollowup = Href;
 
 /**
  * Glpi Server Access Token
@@ -78,6 +103,23 @@ export interface Token {
   exprires_at: number;
   /* Refresh token*/
   refresh_token: string;
+}
+
+/* Glpi Server href */
+export interface Href {
+  id: number;
+  href: string;
+}
+
+/**
+ * Glpi Server Session
+ */
+export interface Session {
+  user_id: number;
+  user_mode: number;
+  friendly_name: string;
+  real_name: string;
+  first_name: string;
 }
 
 /**
@@ -185,6 +227,25 @@ export interface TicketPatch {
 }
 
 /**
+ * Glpi Server TeamMember
+ */
+export interface TeamMember {
+  id: number;
+  name: string;
+  type: string;
+  role: string;
+}
+
+/**
+ * Glpi Server TeamMemberPost
+ */
+export interface TeamMemberPost {
+  type: "User" | "Group" | "Supplier";
+  role: "requester" | "assigned" | "observer";
+  id: number;
+}
+
+/**
  * Glpi Server Followup
  */
 export interface Followup {
@@ -194,7 +255,7 @@ export interface Followup {
     itemtype: string;
     items_id: number;
     content: string;
-    is_private: string;
+    is_private: boolean;
     user: IdName;
     user_editor: IdName;
     reuqest_type: IdName;
@@ -205,4 +266,23 @@ export interface Followup {
     source_item_id: number;
     source_of_item_id: number;
   };
+}
+
+/**
+ * Glpi Server Followup Post
+ */
+export interface FollowupPost {
+  itemtype?: string;
+  items_id?: number;
+  content?: string;
+  is_private?: boolean;
+  user?: Id;
+  user_editor?: Id;
+  reuqest_type?: Id;
+  date?: string;
+  date_creation?: string;
+  date_mod?: string;
+  timeline_position?: number;
+  source_item_id?: number;
+  source_of_item_id?: number;
 }

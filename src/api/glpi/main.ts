@@ -65,9 +65,15 @@ export class GlpiApiClient {
    */
   #token?: Types.Token;
 
+  /* Route: Session */
   readonly #apiRouteToken = "/api.php/token";
-  readonly #apiRouteAssistanceTicket = "api.php/Assistance/Ticket";
+  readonly #apiRouteSession = "/api.php/session";
+
+  /* Route: Assistance Ticket */
+  readonly #apiRouteAssistanceTicket = "/api.php/Assistance/Ticket";
   readonly #apiRouteAssistanceTicketId = (id: number) => `${this.#apiRouteAssistanceTicket}/${String(id)}`;
+  readonly #apiRouteAssistanceTicketIdTeamMember = (id: number) =>
+    `${this.#apiRouteAssistanceTicket}/${String(id)}/TeamMember`;
   readonly #apiRouteAssistanceTicketTimelineFollowup = (id: number) =>
     `${this.#apiRouteAssistanceTicket}/${String(id)}/Timeline/Followup`;
 
@@ -523,6 +529,22 @@ export class GlpiApiClient {
   }
 
   /**
+   * Get Session.
+   */
+  async getSession(): Promise<Types.ResBodyGetSession> {
+    console.debug("Class: GlpiApiClient, Fn: getSession. New request.");
+
+    /* Request */
+    const url = new URL(this.#apiRouteSession, this.#endpoint);
+
+    const user = await this.#get<Types.ResBodyGetSession>(url);
+    if (!user) throw new GlpiApiError(`Empty Response on Post '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
+
+    console.debug("Class: GlpiApiClient, Fn: getSession. Request done.", { user });
+    return user;
+  }
+
+  /**
    * Get Tickets.
    *
    *  @param filter - RSQL query string.
@@ -573,6 +595,30 @@ export class GlpiApiClient {
   }
 
   /**
+   * Post Ticket TeamMember
+   *
+   * @param id - Ticket Id.
+   * @param teamMember - TeamMember to add.
+   *
+   * @returns Data response from server.
+   */
+  async postAssistanceTicketTeamMember(
+    id: number,
+    teamMember: Types.TeamMemberPost,
+  ): Promise<Types.ResBodyPostAssistanceTicketTeamMember> {
+    console.debug("Class: GlpiApiClient, Fn: postAssistanceTicketTeamMember. New request.", { id, teamMember });
+
+    /* Request */
+    const url = new URL(this.#apiRouteAssistanceTicketIdTeamMember(id), this.#endpoint);
+
+    const data = await this.#post<Types.ResBodyPostAssistanceTicketTeamMember>(url, teamMember);
+    if (!data) throw new GlpiApiError(`Empty Response on Get '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
+
+    console.debug("Class: GlpiApiClient, Fn: postAssistanceTicketTeamMember. Request done.", { id, teamMember, data });
+    return data;
+  }
+
+  /**
    * Get Ticket Followups
    *
    * @param id - Ticket Id.
@@ -588,7 +634,34 @@ export class GlpiApiClient {
     const followups = await this.#get<Types.ResBodyGetAssistanceTicketTimelineFollowup>(url);
     if (!followups) throw new GlpiApiError(`Empty Response on Get '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
 
-    console.debug("Class: GlpiApiClient, Fn: getAssistanceTicketTimelineFolloups. Request done.", { id, followups: followups.length });
+    console.debug("Class: GlpiApiClient, Fn: getAssistanceTicketTimelineFolloups. Request done.", {
+      id,
+      followups: followups.length,
+    });
     return followups;
+  }
+
+  /**
+   * Post Ticket Followups
+   *
+   * @param id - Ticket Id.
+   * @param followup - Followup to create.
+   *
+   * @returns The created followup.
+   */
+  async postAssistanceTicketTimelineFollowup(
+    id: number,
+    followup: Types.FollowupPost,
+  ): Promise<Types.ResBodyPostAssistanceTicketTimelineFollowup> {
+    console.debug("Class: GlpiApiClient, Fn: postAssistanceTicketTimelineFolloups. New request.", { id, followup });
+
+    /* Request */
+    const url = new URL(this.#apiRouteAssistanceTicketTimelineFollowup(id), this.#endpoint);
+
+    const newFollowup = await this.#post<Types.ResBodyPostAssistanceTicketTimelineFollowup>(url, followup);
+    if (!newFollowup) throw new GlpiApiError(`Empty Response on Get '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
+
+    console.debug("Class: GlpiApiClient, Fn: postAssistanceTicketTimelineFolloups. Request done.", { id, newFollowup });
+    return newFollowup;
   }
 }
