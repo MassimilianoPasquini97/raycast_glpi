@@ -588,7 +588,7 @@ export class GlpiApiClient {
     const followups = await this.#get<Types.ResBodyGetAssistanceTicketTimelineFollowup>(url);
     if (!followups) throw new GlpiApiError(`Empty Response on Get '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
 
-    console.debug("Class: GlpiApiClient, Fn: getAssistanceTicketTimelineFolloups. Request done.", { id, followups });
+    console.debug("Class: GlpiApiClient, Fn: getAssistanceTicketTimelineFolloups. Request done.", { id, followups: followups.length });
     return followups;
   }
 }
