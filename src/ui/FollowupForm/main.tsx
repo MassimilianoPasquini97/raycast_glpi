@@ -1,14 +1,12 @@
-import { GlpiApiClient } from "@api/glpi/main";
 import { Ticket } from "@api/glpi/types";
 import { Action, ActionPanel, Form, Icon, showToast, Toast, useNavigation } from "@raycast/api";
 import { FormValidation, showFailureToast, useForm } from "@raycast/utils";
+import { clientGlpi } from "@services/glpi";
 import { glpiIconTicketStatus } from "@ui/components/icons/glpi";
 import { glpiTitleTicketStatus } from "@ui/components/titles/glpi";
-import type * as Types from "@ui/types";
 import * as React from "react";
 
 interface Props {
-  config: Types.GlpiServer;
   ticket: Ticket;
 }
 
@@ -34,7 +32,7 @@ interface FormData {
   assignToCurrentUser?: boolean;
 }
 
-export default function FollowupForm({ config, ticket }: Props): React.ReactElement {
+export default function FollowupForm({ ticket }: Props): React.ReactElement {
   /* Raycast */
   const { pop } = useNavigation();
 
@@ -49,6 +47,12 @@ export default function FollowupForm({ config, ticket }: Props): React.ReactElem
   const Submit = React.useCallback(
     async (value: FormData) => {
       if (isLoading) return;
+
+      /* Error: `clientGlpi` undefined */
+      if (!clientGlpi) {
+        console.error("Component: <AuthForm/>. Function `Submit` called with undefined `clientGlpi`");
+        return;
+      }
 
       /* Followup can't be added on solved or closed ticket */
       if (Number(ticket.status.id) >= 5) {
@@ -66,17 +70,14 @@ export default function FollowupForm({ config, ticket }: Props): React.ReactElem
       /* Set Loading */
       setIsLoading(true);
 
-      /* Init client */
-      const client = new GlpiApiClient(config.endpoint, config.clientid, config.clientsecret);
-
       try {
         /* Assign ticket if requested */
         if (value.assignToCurrentUser) {
-          const session = await client.getSession();
+          const session = await clientGlpi.getSession();
 
           /* Skip if allready assigned */
           if (ticket.team.findIndex((v) => v.role === "assigned" && v.id === session.user_id) < 0)
-            await client.postAssistanceTicketTeamMember(ticket.id, {
+            await clientGlpi.postAssistanceTicketTeamMember(ticket.id, {
               type: "User",
               role: "assigned",
               id: session.user_id,
@@ -84,7 +85,7 @@ export default function FollowupForm({ config, ticket }: Props): React.ReactElem
         }
 
         /* Post Followup */
-        await client.postAssistanceTicketTimelineFollowup(ticket.id, {
+        await clientGlpi.postAssistanceTicketTimelineFollowup(ticket.id, {
           content: value.content,
           is_private: value.isPrivate,
         });
@@ -92,7 +93,7 @@ export default function FollowupForm({ config, ticket }: Props): React.ReactElem
         /* Change status if requested */
         const newStatus = Number(value.newStatus);
         if (newStatus !== ticket.status.id) {
-          await client.patchAssistanceTicket(ticket.id, { status: { id: newStatus } });
+          await clientGlpi.patchAssistanceTicket(ticket.id, { status: { id: newStatus } });
         }
       } catch (e) {
         const error = e instanceof Error ? e : new Error("Unknown error creating followup", { cause: e });
@@ -103,7 +104,7 @@ export default function FollowupForm({ config, ticket }: Props): React.ReactElem
       setIsLoading(false);
       pop();
     },
-    [config, ticket],
+    [ticket],
   );
 
   /* Form */

@@ -63,12 +63,20 @@ export default function ServerForm(props: Props): React.ReactElement {
       /* Set Loading */
       setIsLoading(true);
 
-      /* Check Glpi OAuth Config */
-      const client = new GlpiApiClient(value.endpoint, value.clientid, value.clientsecret);
-
+      /* Check if OAuth2 setting are currect */
       try {
-        if (props.glpiServer) await client.getTokenWithRefreshToken();
-        else await client.getTokenWithPassword(value.username!, value.password!);
+        if (
+          props.glpiServer &&
+          (value.endpoint !== props.glpiServer.endpoint ||
+            value.clientid !== props.glpiServer.clientid ||
+            value.clientsecret !== props.glpiServer.clientsecret)
+        ) {
+          const client = new GlpiApiClient(value.endpoint, value.clientid, value.clientsecret);
+          await client.getTokenWithRefreshToken();
+        } else if (!props.glpiServer) {
+          const client = new GlpiApiClient(value.endpoint, value.clientid, value.clientsecret);
+          await client.getTokenWithPassword(value.username!, value.password!);
+        }
       } catch (e) {
         const error = e instanceof Error ? e : new Error("Unexpected Authentication Error", { cause: e });
         await showFailureToast(error);

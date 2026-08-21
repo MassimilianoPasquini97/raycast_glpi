@@ -16,7 +16,8 @@
     "baseUrl": ".",
     "paths": {
       "@ui/*": ["src/ui/*"],
-      "@api/*": ["src/api/*"]
+      "@api/*": ["src/api/*"],
+      "@services/*": ["src/services/*"]
     }
   }
 }

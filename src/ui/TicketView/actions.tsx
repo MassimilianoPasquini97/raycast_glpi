@@ -6,10 +6,10 @@ import * as KeyboardCustom from "@ui/keyboard";
 import { Ticket } from "@api/glpi/types";
 import { glpiIconTicketStatus } from "@ui/components/icons/glpi";
 import { glpiTitleTicketStatus } from "@ui/components/titles/glpi";
-import { EditTicket } from "@ui/function";
 import { showFailureToast } from "@raycast/utils";
 import { ActionRefresh, ActionToggleDetail } from "@ui/components/actions/common";
 import FollowupView from "@ui/FollowupView/main";
+import { clientGlpi } from "@services/glpi";
 
 interface Props {
   ticket?: Ticket;
@@ -92,15 +92,10 @@ function ActionTicketChangeStatus({ ticket }: Props): React.JSX.Element | undefi
 
   const onAction = React.useCallback(
     async (id: number) => {
-      if (!ticket) return;
+      if (!ticket || !clientGlpi) return;
 
       try {
-        await EditTicket(
-          ticket.id,
-          { status: { id: id } },
-          ctxGlpiServer.glpiServerConfig,
-          ctxGlpiServer.selectedGlpiServer,
-        );
+        await clientGlpi.patchAssistanceTicket(ticket.id, { status: { id: id } });
         if (ctxGlpiServer.revalidateData) ctxGlpiServer.revalidateData();
       } catch (e) {
         const error = e instanceof Error ? e : new Error("Error changing ticket status.", { cause: e });

@@ -2,8 +2,9 @@ import * as React from "react";
 import { Action, ActionPanel, Form, Icon, useNavigation } from "@raycast/api";
 import { FormValidation, showFailureToast, useForm } from "@raycast/utils";
 import { GlpiServer } from "@ui/types";
-import { GlpiApiClient } from "@api/glpi/main";
 import { localStorage } from "@ui/localstorage";
+import { clientGlpi } from "@services/glpi";
+
 interface Props {
   glpiServer: GlpiServer;
 }
@@ -36,17 +37,18 @@ export default function AuthForm(props: Props): React.ReactElement {
     async (value: FormData): Promise<void> => {
       if (isLoading) return;
 
+      /* Error: `clientGlpi` undefined */
+      if (!clientGlpi) {
+        console.error("Component: <AuthForm/>. Function `Submit` called with undefined `clientGlpi`");
+        return;
+      }
+
       /* Set Loading */
       setIsLoading(true);
 
       /* Auth */
-      const client = new GlpiApiClient(
-        props.glpiServer.endpoint,
-        props.glpiServer.clientid,
-        props.glpiServer.clientsecret,
-      );
       try {
-        await client.getTokenWithPassword(value.username!, value.password!);
+        await clientGlpi.getTokenWithPassword(value.username!, value.password!);
       } catch (e) {
         const error = e instanceof Error ? e : new Error("Unexpected Authentication Error", { cause: e });
         await showFailureToast(error);

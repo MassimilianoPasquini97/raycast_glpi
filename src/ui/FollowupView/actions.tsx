@@ -38,7 +38,7 @@ export default function ActionFollowup({ config, ticket, revalidateFolloups, fol
             title="Add Followup"
             icon={Icon.SpeechBubbleActive}
             shortcut={Keyboard.Shortcut.Common.New}
-            target={<FollowupForm config={config} ticket={ticket} />}
+            target={<FollowupForm ticket={ticket} />}
             onPop={revalidateFolloups}
           />
         )}

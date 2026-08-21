@@ -4,10 +4,10 @@ import { showFailureToast, useCachedPromise } from "@raycast/utils";
 import type * as Types from "@ui/types";
 import * as Context from "@ui/context";
 import * as React from "react";
-import { GetFollowups } from "./functions";
 import { GlpiApiError } from "@api/glpi/main";
 import AuthForm from "@ui/AuthForm/main";
 import ListFollowups from "./list";
+import { getAssistanceTicketFollowups } from "@services/glpi";
 
 interface Props {
   glpiServerConfig: Types.GlpiServer;
@@ -23,7 +23,7 @@ export default function FollowupView({ glpiServerConfig, ticket }: Props): React
     data: followups,
     isLoading: isLoadingFollowups,
     revalidate: revalidateFollowups,
-  } = useCachedPromise(GetFollowups, [glpiServerConfig, ticket.id], {
+  } = useCachedPromise(getAssistanceTicketFollowups, [ticket.id], {
     onError(error) {
       if (error instanceof GlpiApiError && error.code === "GLPI_API_SERVER_AUTH_EXPIRED") {
         push(<AuthForm glpiServer={glpiServerConfig} />);

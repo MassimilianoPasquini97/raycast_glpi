@@ -4,10 +4,10 @@ import { localStorage } from "@ui/localstorage";
 import ServerForm from "@ui/ServerForm/main";
 import * as Context from "@ui/context";
 import * as React from "react";
-import { GetTickets } from "./functions";
 import { GlpiApiError } from "@api/glpi/main";
 import AuthForm from "@ui/AuthForm/main";
 import ListTickets from "./list";
+import { getAssistanceTickets, initClientGlpi } from "@services/glpi";
 
 export function TicketView(): React.ReactElement {
   /* Raycast */
@@ -33,6 +33,12 @@ export function TicketView(): React.ReactElement {
     revalidate: revalidateSelectedGlpiServer,
   } = usePromise(() => localStorage.getSelectedGlpiServer(), [], {
     execute: false,
+    onData(data) {
+      if (!glpiServerConfig) return;
+
+      const config = glpiServerConfig.find((v) => v.uuid === data);
+      if (config) initClientGlpi(config.endpoint, config.clientid, config.clientsecret);
+    },
   });
 
   /* Filter */
@@ -43,7 +49,7 @@ export function TicketView(): React.ReactElement {
     data: tickets,
     isLoading: isLoadingTickets,
     revalidate: revalidateTickets,
-  } = useCachedPromise(GetTickets, [filter, glpiServerConfig, selectedGlpiServer], {
+  } = useCachedPromise(getAssistanceTickets, [filter, undefined, undefined, "date_mod:desc"], {
     execute: false,
     onError(error) {
       if (error instanceof GlpiApiError && error.code === "GLPI_API_SERVER_AUTH_EXPIRED") {
