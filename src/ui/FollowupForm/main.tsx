@@ -86,7 +86,7 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
 
         /* Post Followup */
         await clientGlpi.postAssistanceTicketTimelineFollowup(ticket.id, {
-          content: value.content,
+          content: JSON.stringify(value.content),
           is_private: value.isPrivate,
         });
 
