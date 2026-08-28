@@ -77,6 +77,9 @@ export class GlpiApiClient {
   readonly #apiRouteAssistanceTicketTimelineFollowup = (id: number) =>
     `${this.#apiRouteAssistanceTicket}/${String(id)}/Timeline/Followup`;
 
+  /* Route: Dropdowns */
+  readonly #apiRouteDropdownFollowupTemplate = "/api.php/Dropdowns/FollowupTemplate";
+
   /**
    * Init instance of GlpiApi.
    *
@@ -663,5 +666,44 @@ export class GlpiApiClient {
 
     console.debug("Class: GlpiApiClient, Fn: postAssistanceTicketTimelineFolloups. Request done.", { id, newFollowup });
     return newFollowup;
+  }
+
+  /**
+   * Get Followup Templates
+   *
+   * @param filter - RSQL query string.
+   * @param start - Start number.
+   * @param limit - Number of followup templates to get.
+   * @param sort - Glpi ordering string.
+   *
+   * @returns Followup Templates.
+   */
+  async getDropdownFollowupTemplates(
+    filter?: string,
+    start?: number,
+    limit?: number,
+    sort?: string,
+  ): Promise<Types.ResBodyGetDropdownFollowupTemplate> {
+    console.debug("Class: GlpiApiClient, Fn: getDropdownFollowupTemplates. New request.", {
+      filter,
+      start,
+      limit,
+      sort,
+    });
+
+    /* Request */
+    const url = new URL(this.#apiRouteDropdownFollowupTemplate, this.#endpoint);
+    if (filter) url.searchParams.set("filter", filter);
+    if (start) url.searchParams.set("start", String(start));
+    if (limit) url.searchParams.set("limit", String(limit));
+    if (sort) url.searchParams.set("sort", sort);
+
+    const templates = await this.#get<Types.ResBodyGetDropdownFollowupTemplate>(url);
+    if (!templates) throw new GlpiApiError(`Empty Response on Get '${url.href}'`, "GLPI_API_SERVER_RESPONSE_EMPTY");
+
+    console.debug("Class: GlpiApiClient, Fn: getDropdownFollowupTemplates. Request done.", {
+      templates: templates.length,
+    });
+    return templates;
   }
 }

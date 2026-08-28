@@ -1,9 +1,12 @@
 import { Ticket } from "@api/glpi/types";
+import { GlpiApiError } from "@api/glpi/main";
 import { Action, ActionPanel, Form, Icon, showToast, Toast, useNavigation } from "@raycast/api";
-import { FormValidation, showFailureToast, useForm } from "@raycast/utils";
-import { clientGlpi } from "@services/glpi";
+import { FormValidation, showFailureToast, useForm, useCachedPromise } from "@raycast/utils";
+import { clientGlpi, getDropdownFollowupTemplates } from "@services/glpi";
 import { glpiIconTicketStatus } from "@ui/components/icons/glpi";
 import { glpiTitleTicketStatus } from "@ui/components/titles/glpi";
+import AuthForm from "@ui/AuthForm/main";
+import * as Context from "@ui/context";
 import * as React from "react";
 
 interface Props {
@@ -34,10 +37,34 @@ interface FormData {
 
 export default function FollowupForm({ ticket }: Props): React.ReactElement {
   /* Raycast */
-  const { pop } = useNavigation();
+  const { pop, push } = useNavigation();
+
+  /* GLPI Server Config */
+  const { glpiServerConfig, selectedGlpiServer } = React.useContext(Context.glpiServer);
 
   /* UI */
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
+
+  /* Followup Templates */
+  const { data: followupTemplates, isLoading: isLoadingFollowupTemplates } = useCachedPromise(
+    getDropdownFollowupTemplates,
+    [],
+    {
+      onError(error) {
+        if (error instanceof GlpiApiError && error.code === "GLPI_API_SERVER_AUTH_EXPIRED") {
+          const server = glpiServerConfig?.find((v) => v.uuid === selectedGlpiServer);
+          if (server) push(<AuthForm glpiServer={server} />);
+          return;
+        }
+        showFailureToast(error);
+      },
+    },
+  );
+
+  /* Merged isLoading */
+  const isLoadingTotal = React.useMemo(() => {
+    return isLoading || isLoadingFollowupTemplates;
+  }, [isLoading, isLoadingFollowupTemplates]);
 
   /**
    * Submit form function.
@@ -46,7 +73,7 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
    */
   const Submit = React.useCallback(
     async (value: FormData) => {
-      if (isLoading) return;
+      if (isLoadingTotal) return;
 
       /* Error: `clientGlpi` undefined */
       if (!clientGlpi) {
@@ -104,11 +131,11 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
       setIsLoading(false);
       pop();
     },
-    [ticket],
+    [ticket, isLoadingTotal],
   );
 
   /* Form */
-  const { handleSubmit, itemProps } = useForm<FormData>({
+  const { handleSubmit, itemProps, setValue } = useForm<FormData>({
     onSubmit: Submit,
     initialValues: {
       newStatus: String(ticket.status.id),
@@ -123,19 +150,50 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
     },
   });
 
+  /* Followup Template */
+  const [templateId, setTemplateId] = React.useState<string>("");
+
+  const onChangeTemplate = React.useCallback(
+    (value: string) => {
+      setTemplateId(value);
+
+      /* No template selected: clear Message TextArea */
+      if (value === "") {
+        setValue("content", "");
+        return;
+      }
+
+      /* Template selected: write its content on Message TextArea */
+      const template = followupTemplates?.find((v) => String(v.id) === value);
+      if (template) setValue("content", template.content);
+    },
+    [followupTemplates, setValue],
+  );
+
   /* <ActionPanel> */
   const actionPanel = React.useMemo(() => {
-    if (isLoading) return <ActionPanel />;
+    if (isLoadingTotal) return <ActionPanel />;
     return (
       <ActionPanel>
         <Action.SubmitForm title="Answer" icon={Icon.SpeechBubble} onSubmit={handleSubmit} />
       </ActionPanel>
     );
-  }, [isLoading, handleSubmit]);
+  }, [isLoadingTotal, handleSubmit]);
 
   return (
-    <Form actions={actionPanel} isLoading={isLoading}>
+    <Form actions={actionPanel} isLoading={isLoadingTotal}>
       <Form.Description text={`Ticket #${ticket.id} - ${ticket.name}`} />
+      <Form.Dropdown id="template" title="Template" value={templateId} onChange={onChangeTemplate}>
+        <Form.Dropdown.Item title="None" value="" icon={Icon.Circle} />
+        {followupTemplates?.map((template) => (
+          <Form.Dropdown.Item
+            key={template.id}
+            title={template.name}
+            value={String(template.id)}
+            icon={Icon.Document}
+          />
+        ))}
+      </Form.Dropdown>
       <Form.TextArea title="Message" enableMarkdown={true} autoFocus={true} {...itemProps.content} />
       <Form.Dropdown title="Status" {...itemProps.newStatus}>
         {Object.entries(glpiTitleTicketStatus).map(([k, v]) => (

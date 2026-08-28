@@ -1,5 +1,9 @@
 import { GlpiApiClient } from "@api/glpi/main";
-import { ResBodyGetAssistanceTicket, ResBodyGetAssistanceTicketTimelineFollowup } from "@api/glpi/types";
+import {
+  ResBodyGetAssistanceTicket,
+  ResBodyGetAssistanceTicketTimelineFollowup,
+  ResBodyGetDropdownFollowupTemplate,
+} from "@api/glpi/types";
 
 export let clientGlpi: GlpiApiClient | undefined;
 
@@ -57,4 +61,27 @@ export async function getAssistanceTicketFollowups(
   const followups = await clientGlpi.getAssistanceTicketTimelineFolloups(ticket_id);
   followups.sort((a, b) => b.item.id - a.item.id);
   return followups;
+}
+
+/**
+ * Get Followup Templates
+ *
+ * @param filter - Glpi RSQL query string
+ * @param start - Start number
+ * @param limit - Number of followup templates to get.
+ * @param order - Glpi ordering string.
+ *
+ * @returns Followup Templates
+ */
+export async function getDropdownFollowupTemplates(
+  filter?: string,
+  start?: number,
+  limit?: number,
+  order?: string,
+): Promise<ResBodyGetDropdownFollowupTemplate> {
+  if (!clientGlpi) {
+    console.error("Fn: getDropdownFollowupTemplates. Function called with `clientGlpi` undefined.");
+    throw new Error("Unexpected internal error. Function called with `clientGlpi` undefined.");
+  }
+  return await clientGlpi.getDropdownFollowupTemplates(filter, start, limit, order);
 }

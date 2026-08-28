@@ -94,6 +94,11 @@ export type ReqBodyPostAssistanceTicketTimelineFollowup = FollowupPost;
 export type ResBodyPostAssistanceTicketTimelineFollowup = Href;
 
 /**
+ * Response Body for Api Route GET `/api.php/Dropdowns/FollowupTemplate`
+ */
+export type ResBodyGetDropdownFollowupTemplate = FollowupTemplate[];
+
+/**
  * Glpi Server Access Token
  */
 export interface Token {
@@ -285,4 +290,20 @@ export interface FollowupPost {
   timeline_position?: number;
   source_item_id?: number;
   source_of_item_id?: number;
+}
+
+/**
+ * Glpi Server FollowupTemplate
+ */
+export interface FollowupTemplate {
+  id: number;
+  name: string;
+  content: string;
+  comment: string;
+  entity: Entity;
+  is_recursive: boolean;
+  is_private: boolean;
+  request_type: IdName;
+  date_creation: string;
+  date_mod: string;
 }
