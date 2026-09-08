@@ -183,7 +183,7 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
   return (
     <Form actions={actionPanel} isLoading={isLoadingTotal}>
       <Form.Description text={`Ticket #${ticket.id} - ${ticket.name}`} />
-      <Form.Dropdown id="template" title="Template" value={templateId} onChange={onChangeTemplate}>
+      <Form.Dropdown id="template" title="Template" value={templateId} onChange={onChangeTemplate} autoFocus={true}>
         <Form.Dropdown.Item title="None" value="" icon={Icon.Circle} />
         {followupTemplates?.map((template) => (
           <Form.Dropdown.Item
@@ -194,7 +194,7 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
           />
         ))}
       </Form.Dropdown>
-      <Form.TextArea title="Message" enableMarkdown={true} autoFocus={true} {...itemProps.content} />
+      <Form.TextArea title="Message" enableMarkdown={true} {...itemProps.content} />
       <Form.Dropdown title="Status" {...itemProps.newStatus}>
         {Object.entries(glpiTitleTicketStatus).map(([k, v]) => (
           <Form.Dropdown.Item key={v} title={v} value={String(k)} icon={glpiIconTicketStatus[Number(k)]} />
