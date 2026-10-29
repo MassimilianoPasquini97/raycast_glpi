@@ -42,7 +42,7 @@ export function TicketView(): React.ReactElement {
   });
 
   /* Filter */
-  const [filter, setFilter] = React.useState<string>("status.id==0");
+  const [filter, setFilter] = React.useState<string>("status.id==1");
 
   /* Tickets */
   const {

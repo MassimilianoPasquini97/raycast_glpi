@@ -88,7 +88,7 @@ function ActionTicketChangeStatus({ ticket }: Props): React.JSX.Element | undefi
   const ctxIsLoading = React.useContext(Context.isLoading);
   const ctxGlpiServer = React.useContext(Context.glpiServer);
 
-  const status = Array.from({ length: 7 }, (_, i) => i);
+  const status = [1, 2, 3, 4, 5, 6];
 
   const onAction = React.useCallback(
     async (id: number) => {

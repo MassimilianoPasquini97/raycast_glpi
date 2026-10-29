@@ -2,9 +2,7 @@ import { Icon, Image } from "@raycast/api";
 
 export const glpiIconTicketStatus: Record<number, Image.ImageLike> = {
   /* New */
-  0: { source: Icon.CircleFilled, tintColor: { dark: "#4ABF4D", light: "#4ABF4D" } },
-  /* Approval */
-  1: { source: Icon.QuestionMarkCircle, tintColor: { dark: "#8CABDB", light: "#8CABDB" } },
+  1: { source: Icon.CircleFilled, tintColor: { dark: "#4ABF4D", light: "#4ABF4D" } },
   /* Processing (assigned) */
   2: { source: Icon.Circle, tintColor: { dark: "#4ABF4D", light: "#4ABF4D" } },
   /* Processing (planned) */
@@ -15,4 +13,6 @@ export const glpiIconTicketStatus: Record<number, Image.ImageLike> = {
   5: { source: Icon.Circle, tintColor: { dark: "#000", light: "#000" } },
   /* Closed */
   6: { source: Icon.CircleFilled, tintColor: { dark: "#000", light: "#000" } },
+  /* Approval */
+  10: { source: Icon.QuestionMarkCircle, tintColor: { dark: "#8CABDB", light: "#8CABDB" } },
 };

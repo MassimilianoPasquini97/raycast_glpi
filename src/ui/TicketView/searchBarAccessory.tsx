@@ -7,12 +7,12 @@ const BUILTIN_FILTERS: Types.Filter[] = [
   {
     name: "New",
     icon: glpiIconTicketStatus[0],
-    query: "status.id==0",
+    query: "status.id==1",
   },
   {
     name: "Approval",
     icon: glpiIconTicketStatus[1],
-    query: "status.id==1",
+    query: "status.id==10",
   },
   {
     name: "Processing",
