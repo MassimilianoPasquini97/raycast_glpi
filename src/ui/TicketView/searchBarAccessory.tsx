@@ -6,13 +6,8 @@ import { glpiIconTicketStatus } from "@ui/components/icons/glpi";
 const BUILTIN_FILTERS: Types.Filter[] = [
   {
     name: "New",
-    icon: glpiIconTicketStatus[0],
-    query: "status.id==1",
-  },
-  {
-    name: "Approval",
     icon: glpiIconTicketStatus[1],
-    query: "status.id==10",
+    query: "status.id==1",
   },
   {
     name: "Processing",
@@ -28,6 +23,11 @@ const BUILTIN_FILTERS: Types.Filter[] = [
     name: "Closed + Solved",
     icon: glpiIconTicketStatus[6],
     query: "status.id=ge=5",
+  },
+  {
+    name: "Approval",
+    icon: glpiIconTicketStatus[10],
+    query: "status.id==10",
   },
 ];
 
