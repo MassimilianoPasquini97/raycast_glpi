@@ -66,11 +66,11 @@ export class GlpiApiClient {
   #token?: Types.Token;
 
   /* Route: Session */
-  readonly #apiRouteToken = "/api.php/token";
-  readonly #apiRouteSession = "/api.php/session";
+  readonly #apiRouteToken = "api.php/token";
+  readonly #apiRouteSession = "api.php/session";
 
   /* Route: Assistance Ticket */
-  readonly #apiRouteAssistanceTicket = "/api.php/Assistance/Ticket";
+  readonly #apiRouteAssistanceTicket = "api.php/Assistance/Ticket";
   readonly #apiRouteAssistanceTicketId = (id: number) => `${this.#apiRouteAssistanceTicket}/${String(id)}`;
   readonly #apiRouteAssistanceTicketIdTeamMember = (id: number) =>
     `${this.#apiRouteAssistanceTicket}/${String(id)}/TeamMember`;
@@ -78,7 +78,7 @@ export class GlpiApiClient {
     `${this.#apiRouteAssistanceTicket}/${String(id)}/Timeline/Followup`;
 
   /* Route: Dropdowns */
-  readonly #apiRouteDropdownFollowupTemplate = "/api.php/Dropdowns/FollowupTemplate";
+  readonly #apiRouteDropdownFollowupTemplate = "api.php/Dropdowns/FollowupTemplate";
 
   /**
    * Init instance of GlpiApi.
