@@ -72,7 +72,7 @@ function ListTicketsItem({ ticket }: ListTicketsItemProps): React.JSX.Element {
 
   /* keywords */
   const keywords = React.useMemo(() => {
-    let k = [String(ticket.id), ticket.category.name];
+    let k = [String(ticket.id), ticket.category.name ?? "No Category"];
 
     /* Team */
     const requester = ticket.team.filter((v) => v.role === "requester");
@@ -181,7 +181,9 @@ function DetailTicket({ ticket }: ListTicketsItemProps): React.JSX.Element {
             icon={glpiIconTicketStatus[ticket.status.id]}
             text={ticket.status.name}
           />
-          <Detail.Metadata.Label title="Category" icon={Icon.Tag} text={ticket.category.name} />
+          {ticket.category?.name && (
+            <Detail.Metadata.Label title="Category" icon={Icon.Tag} text={ticket.category.name} />
+          )}
           <Detail.Metadata.Label title="Date Creation" icon={Icon.Plus} text={dateCreation} />
           {dateSolve && <Detail.Metadata.Label title="Date Solve" icon={Icon.Checkmark} text={dateSolve} />}
           {dateClose && <Detail.Metadata.Label title="Date Close" icon={Icon.Xmark} text={dateClose} />}
