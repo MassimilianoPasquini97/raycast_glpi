@@ -167,7 +167,10 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
 
       /* Template selected: write its content on Message TextArea */
       const template = followupTemplates?.find((v) => String(v.id) === value);
-      if (template) setValue("content", template.content);
+      if (template) {
+        setValue("content", template.content);
+        setValue("isPrivate", template.is_private);
+      }
     },
     [followupTemplates, setValue],
   );
