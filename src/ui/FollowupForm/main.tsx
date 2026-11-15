@@ -46,20 +46,20 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
 
   /* Followup Templates */
-  const { data: followupTemplates, isLoading: isLoadingFollowupTemplates } = useCachedPromise(
-    getDropdownFollowupTemplates,
-    [],
-    {
-      onError(error) {
-        if (error instanceof GlpiApiError && error.code === "GLPI_API_SERVER_AUTH_EXPIRED") {
-          const server = glpiServerConfig?.find((v) => v.uuid === selectedGlpiServer);
-          if (server) push(<AuthForm glpiServer={server} />);
-          return;
-        }
-        showFailureToast(error);
-      },
+  const {
+    data: followupTemplates,
+    isLoading: isLoadingFollowupTemplates,
+    revalidate: revalidateTemplates,
+  } = useCachedPromise(getDropdownFollowupTemplates, [], {
+    onError(error) {
+      if (error instanceof GlpiApiError && error.code === "GLPI_API_SERVER_AUTH_EXPIRED") {
+        const server = glpiServerConfig?.find((v) => v.uuid === selectedGlpiServer);
+        if (server) push(<AuthForm glpiServer={server} revalidate={revalidateTemplates} />);
+        return;
+      }
+      showFailureToast(error);
     },
-  );
+  });
 
   /* Merged isLoading */
   const isLoadingTotal = React.useMemo(() => {
