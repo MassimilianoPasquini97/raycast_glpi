@@ -125,6 +125,8 @@ export default function FollowupForm({ ticket }: Props): React.ReactElement {
       } catch (e) {
         const error = e instanceof Error ? e : new Error("Unknown error creating followup", { cause: e });
         await showFailureToast(error);
+        setIsLoading(false);
+        return;
       }
 
       /* Set Loading */
